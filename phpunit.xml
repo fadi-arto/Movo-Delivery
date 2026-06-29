@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Unit">
+            <directory>tests/Unit</directory>
+        </testsuite>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="CACHE_STORE" value="array"/>
+        <env name="DB_CONNECTION" value="sqlite"/>
+        <env name="DB_DATABASE" value=":memory:"/>
+        <env name="DB_URL" value=""/>
+        <env name="JWT_SECRET" value="testing-jwt-secret"/>
+        <env name="JWT_TTL" value="15"/>
+        <env name="JWT_REFRESH_TOKEN_TTL" value="10080"/>
+        <env name="JWT_BLACKLIST_ENABLED" value="false"/>
+        <env name="OTP_CACHE_PREFIX" value="otp:"/>
+        <env name="OTP_TTL_SECONDS" value="300"/>
+        <env name="OTP_MOCK_CODE" value="123456"/>
+        <env name="PAGINATION_DEFAULT_PER_PAGE" value="15"/>
+        <env name="PAGINATION_MAX_PER_PAGE" value="100"/>
+        <env name="RATE_LIMIT_API_PER_MINUTE" value="60"/>
+        <env name="RATE_LIMIT_OTP_SEND_PER_MINUTE" value="5"/>
+        <env name="RATE_LIMIT_OTP_VERIFY_PER_MINUTE" value="10"/>
+        <env name="RATE_LIMIT_AUTH_LOGIN_PER_MINUTE" value="5"/>
+        <env name="RATE_LIMIT_AUTH_REFRESH_PER_MINUTE" value="30"/>
+        <env name="ADMIN_SEED_NAME" value="Admin"/>
+        <env name="ADMIN_SEED_EMAIL" value="admin@example.com"/>
+        <env name="ADMIN_SEED_PASSWORD" value="password"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

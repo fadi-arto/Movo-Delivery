@@ -1,0 +1,380 @@
+{
+	"info": {
+		"_postman_id": "movo-delivery-api",
+		"name": "Movo Delivery API",
+		"description": "Separated auth flows (camelCase):\n\n**Customer** — OTP only, no password\n1. POST /auth/customer/otp/send\n2. POST /auth/customer/otp/verify\n3. POST /auth/customer/register (name, address, lat, lng)\n\n**Driver** — OTP only (admin creates driver first)\n1. POST /auth/driver/otp/send\n2. POST /auth/driver/otp/verify\n\n**Admin** — email + password\nPOST /auth/admin/login",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{"key": "base_url", "value": "http://localhost:8000/api"},
+		{"key": "access_token", "value": ""},
+		{"key": "refresh_token", "value": ""},
+		{"key": "order_id", "value": "1"},
+		{"key": "driver_id", "value": "2"},
+		{"key": "customer_phone", "value": "0512345678"},
+		{"key": "driver_phone", "value": "0598765432"},
+		{"key": "fcm_token", "value": "sample-fcm-token-12345"}
+	],
+	"item": [
+		{
+			"name": "Customer",
+			"item": [
+				{
+					"name": "Send OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"phone\": \"{{customer_phone}}\"\n}"},
+						"url": {"raw": "{{base_url}}/auth/customer/otp/send", "host": ["{{base_url}}"], "path": ["auth", "customer", "otp", "send"]}
+					}
+				},
+				{
+					"name": "Verify OTP",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 200) {",
+								"    const json = pm.response.json();",
+								"    if (json.data) {",
+								"        pm.collectionVariables.set('access_token', json.data.accessToken);",
+								"        pm.collectionVariables.set('refresh_token', json.data.refreshToken);",
+								"    }",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"phone\": \"{{customer_phone}}\",\n    \"otpCode\": \"123456\",\n    \"fcmToken\": \"{{fcm_token}}\"\n}"
+						},
+						"url": {"raw": "{{base_url}}/auth/customer/otp/verify", "host": ["{{base_url}}"], "path": ["auth", "customer", "otp", "verify"]}
+					}
+				},
+				{
+					"name": "Register",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 201) {",
+								"    const json = pm.response.json();",
+								"    if (json.data) {",
+								"        pm.collectionVariables.set('access_token', json.data.accessToken);",
+								"        pm.collectionVariables.set('refresh_token', json.data.refreshToken);",
+								"    }",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Ahmed Customer\",\n    \"address\": \"Riyadh, King Fahd Road\",\n    \"latitude\": 24.7136,\n    \"longitude\": 46.6753\n}"
+						},
+						"url": {"raw": "{{base_url}}/auth/customer/register", "host": ["{{base_url}}"], "path": ["auth", "customer", "register"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "Driver",
+			"item": [
+				{
+					"name": "Send OTP",
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"phone\": \"{{driver_phone}}\"\n}"},
+						"url": {"raw": "{{base_url}}/auth/driver/otp/send", "host": ["{{base_url}}"], "path": ["auth", "driver", "otp", "send"]},
+						"description": "Driver must be created by admin first."
+					}
+				},
+				{
+					"name": "Verify OTP",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 200) {",
+								"    const json = pm.response.json();",
+								"    if (json.data) {",
+								"        pm.collectionVariables.set('access_token', json.data.accessToken);",
+								"        pm.collectionVariables.set('refresh_token', json.data.refreshToken);",
+								"    }",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"phone\": \"{{driver_phone}}\",\n    \"otpCode\": \"123456\",\n    \"fcmToken\": \"{{fcm_token}}\"\n}"
+						},
+						"url": {"raw": "{{base_url}}/auth/driver/otp/verify", "host": ["{{base_url}}"], "path": ["auth", "driver", "otp", "verify"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "Admin",
+			"item": [
+				{
+					"name": "Admin Login",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 200) {",
+								"    const json = pm.response.json();",
+								"    if (json.data) {",
+								"        pm.collectionVariables.set('access_token', json.data.accessToken);",
+								"        pm.collectionVariables.set('refresh_token', json.data.refreshToken);",
+								"    }",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"email\": \"admin@movo.com\",\n    \"password\": \"password\"\n}"},
+						"url": {"raw": "{{base_url}}/auth/admin/login", "host": ["{{base_url}}"], "path": ["auth", "admin", "login"]}
+					}
+				},
+				{
+					"name": "Create Driver",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 201) {",
+								"    const json = pm.response.json();",
+								"    if (json.data && json.data.id) pm.collectionVariables.set('driver_id', json.data.id);",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Mohammed Driver\",\n    \"email\": \"driver@movo.com\",\n    \"phone\": \"{{driver_phone}}\"\n}"
+						},
+						"url": {"raw": "{{base_url}}/admin/drivers", "host": ["{{base_url}}"], "path": ["admin", "drivers"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "Auth (Shared)",
+			"item": [
+				{
+					"name": "Refresh Token",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 200) {",
+								"    const json = pm.response.json();",
+								"    if (json.data) {",
+								"        pm.collectionVariables.set('access_token', json.data.accessToken);",
+								"        pm.collectionVariables.set('refresh_token', json.data.refreshToken);",
+								"    }",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"refreshToken\": \"{{refresh_token}}\"\n}"},
+						"url": {"raw": "{{base_url}}/auth/refresh", "host": ["{{base_url}}"], "path": ["auth", "refresh"]}
+					}
+				},
+				{
+					"name": "Logout",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "POST",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "{{base_url}}/auth/logout", "host": ["{{base_url}}"], "path": ["auth", "logout"]}
+					}
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Create Order",
+					"event": [{
+						"listen": "test",
+						"script": {
+							"exec": [
+								"if (pm.response.code === 201) {",
+								"    const json = pm.response.json();",
+								"    if (json.data && json.data.id) pm.collectionVariables.set('order_id', json.data.id);",
+								"}"
+							],
+							"type": "text/javascript"
+						}
+					}],
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "POST",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"pickupAddress\": \"123 Main Street, Riyadh\",\n    \"deliveryAddress\": \"456 Oak Avenue, Riyadh\",\n    \"totalAmount\": 45.50\n}"
+						},
+						"url": {"raw": "{{base_url}}/orders", "host": ["{{base_url}}"], "path": ["orders"]}
+					}
+				},
+				{
+					"name": "List Customer Orders",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {
+							"raw": "{{base_url}}/orders?page=1&perPage=15",
+							"host": ["{{base_url}}"],
+							"path": ["orders"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "perPage", "value": "15"}
+							]
+						},
+						"description": "Paginated list of customer orders."
+					}
+				},
+				{
+					"name": "Get Order Details",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {"raw": "{{base_url}}/orders/{{order_id}}", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}"]}
+					}
+				},
+				{
+					"name": "Assign Driver",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"status\": \"assigned\",\n    \"driverId\": {{driver_id}}\n}"},
+						"url": {"raw": "{{base_url}}/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "status"]}
+					}
+				},
+				{
+					"name": "Mark Picked Up",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"status\": \"picked_up\"\n}"},
+						"url": {"raw": "{{base_url}}/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "status"]}
+					}
+				},
+				{
+					"name": "Mark Delivered",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"status\": \"delivered\"\n}"},
+						"url": {"raw": "{{base_url}}/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "status"]}
+					}
+				},
+				{
+					"name": "Cancel Order",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "PUT",
+						"header": [
+							{"key": "Accept", "value": "application/json"},
+							{"key": "Content-Type", "value": "application/json"}
+						],
+						"body": {"mode": "raw", "raw": "{\n    \"status\": \"cancelled\"\n}"},
+						"url": {"raw": "{{base_url}}/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "status"]}
+					}
+				},
+				{
+					"name": "Get Driver Orders",
+					"request": {
+						"auth": {"type": "bearer", "bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]},
+						"method": "GET",
+						"header": [{"key": "Accept", "value": "application/json"}],
+						"url": {
+							"raw": "{{base_url}}/drivers/{{driver_id}}/orders?page=1&perPage=15",
+							"host": ["{{base_url}}"],
+							"path": ["drivers", "{{driver_id}}", "orders"],
+							"query": [
+								{"key": "page", "value": "1"},
+								{"key": "perPage", "value": "15"}
+							]
+						}
+					}
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "bearer",
+		"bearer": [{"key": "token", "value": "{{access_token}}", "type": "string"}]
+	}
+}
